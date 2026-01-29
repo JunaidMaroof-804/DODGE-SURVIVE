@@ -1,0 +1,3108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dodge & Survive - Ultimate Edition</title>
+<meta name="description" content="Epic dodging game with beautiful anime-inspired visuals">
+<meta name="theme-color" content="#0b1020">
+<style>
+/* ==================== CSS VARIABLES ==================== */
+:root {
+  --bg: #0a0e1a;
+  --panel: #0f172a;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --accent: #22d3ee;
+  --accent2: #6366f1;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --pink: #ec4899;
+}
+
+/* ==================== RESET & BASE ==================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  overflow: hidden;
+  position: fixed;
+  touch-action: none;
+}
+
+/* ==================== ANIMATED BACKGROUND (ANIME STYLE) ==================== */
+@keyframes sakuraFall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.4); }
+}
+
+@keyframes auroraPulse {
+  0%, 100% { opacity: 0.3; transform: translateY(0) scaleX(1); }
+  50% { opacity: 0.6; transform: translateY(-20px) scaleX(1.2); }
+}
+
+@keyframes magicCircleRotate {
+  0% { transform: rotate(0deg) scale(1); opacity: 0.2; }
+  50% { opacity: 0.4; }
+  100% { transform: rotate(360deg) scale(1); opacity: 0.2; }
+}
+
+@keyframes energyBeam {
+  0% { transform: translateX(-100%) scaleY(1); opacity: 0; }
+  50% { opacity: 0.5; }
+  100% { transform: translateX(200%) scaleY(0.8); opacity: 0; }
+}
+
+@keyframes particleFloat {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.6; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+}
+
+@keyframes lightRay {
+  0% { transform: rotate(0deg); opacity: 0.1; }
+  100% { transform: rotate(360deg); opacity: 0.1; }
+}
+
+/* Background Layers */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.1) 0%, transparent 60%),
+    linear-gradient(180deg, #000814 0%, #001d3d 50%, #000814 100%);
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(34, 211, 238, 0.02) 3px, rgba(34, 211, 238, 0.02) 6px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(99, 102, 241, 0.02) 3px, rgba(99, 102, 241, 0.02) 6px);
+  z-index: 0;
+}
+
+/* Anime Background Elements */
+.anime-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.sakura-container {
+  position: absolute;
+  inset: 0;
+}
+
+.sakura {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: radial-gradient(circle, #ffc0cb, #ffb6c1);
+  border-radius: 50% 0 50% 0;
+  animation: sakuraFall linear infinite;
+  opacity: 0;
+}
+
+.cloud {
+  position: absolute;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent);
+  border-radius: 50%;
+  animation: cloudDrift linear infinite;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: starTwinkle ease-in-out infinite;
+}
+
+.aurora {
+  position: absolute;
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(99, 102, 241, 0.2), 
+    rgba(236, 72, 153, 0.2), 
+    rgba(34, 211, 238, 0.2), 
+    transparent
+  );
+  filter: blur(40px);
+  animation: auroraPulse 8s ease-in-out infinite;
+}
+
+.magic-circle {
+  position: absolute;
+  border: 2px solid rgba(236, 72, 153, 0.3);
+  border-radius: 50%;
+  animation: magicCircleRotate 20s linear infinite;
+}
+
+.energy-beam {
+  position: absolute;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.5), transparent);
+  animation: energyBeam 5s linear infinite;
+  filter: blur(2px);
+}
+
+.light-rays {
+  position: absolute;
+  inset: 0;
+  background: 
+    conic-gradient(from 0deg at 50% 50%, 
+      transparent 0deg, 
+      rgba(236, 72, 153, 0.1) 45deg, 
+      transparent 90deg,
+      transparent 270deg,
+      rgba(34, 211, 238, 0.1) 315deg,
+      transparent 360deg
+    );
+  animation: lightRay 30s linear infinite;
+}
+
+/* ==================== ANIMATIONS ==================== */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6); }
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes logoGlow {
+  0%, 100% { 
+    filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.4)) 
+            drop-shadow(0 0 25px rgba(99, 102, 241, 0.3)); 
+  }
+  50% { 
+    filter: drop-shadow(0 0 25px rgba(34, 211, 238, 0.7)) 
+            drop-shadow(0 0 40px rgba(99, 102, 241, 0.5)) 
+            drop-shadow(0 0 60px rgba(168, 85, 247, 0.4)); 
+  }
+}
+
+@keyframes titleShimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes titlePulse {
+  0%, 100% { 
+    transform: scale(1); 
+    filter: drop-shadow(0 4px 12px rgba(34, 211, 238, 0.4)); 
+  }
+  50% { 
+    transform: scale(1.03); 
+    filter: drop-shadow(0 6px 20px rgba(34, 211, 238, 0.7)) 
+            drop-shadow(0 0 30px rgba(99, 102, 241, 0.5)); 
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  50%, 100% { left: 100%; }
+}
+
+@keyframes joystickPulse {
+  0%, 100% {
+    box-shadow: inset 0 5px 20px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(34, 211, 238, 0.4),
+                0 8px 35px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: inset 0 5px 20px rgba(0, 0, 0, 0.6),
+                0 0 55px rgba(34, 211, 238, 0.6),
+                0 8px 35px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes screenFlash {
+  0%, 100% { box-shadow: inset 0 2px 30px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.6); }
+}
+
+/* ==================== LAYOUT ==================== */
+.wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 100px rgba(34, 211, 238, 0.1);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, 
+    rgba(34, 211, 238, 0.05) 0%, 
+    transparent 50%, 
+    rgba(168, 85, 247, 0.05) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ==================== HEADER ==================== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, 
+    rgba(15, 23, 42, 0.98) 0%, 
+    rgba(15, 23, 42, 0.85) 100%
+  );
+  backdrop-filter: blur(15px);
+  border-bottom: 2px solid rgba(99, 102, 241, 0.4);
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 70px;
+  z-index: 10;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(34, 211, 238, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(34, 211, 238, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(168, 85, 247, 0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.player-icon {
+  width: 76px;
+  height: 76px;
+  position: relative;
+  animation: logoFloat 4s ease-in-out infinite;
+}
+
+.player-icon canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 20px rgba(34, 211, 238, 0.5));
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(135deg, 
+    #22d3ee 0%, 
+    #6366f1 30%, 
+    #a855f7 60%, 
+    #22d3ee 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  flex-shrink: 0;
+  letter-spacing: 2px;
+  position: relative;
+  text-transform: uppercase;
+  animation: 
+    titleShimmer 3s linear infinite,
+    titlePulse 2s ease-in-out infinite;
+}
+
+/* ==================== HUD ==================== */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.pill {
+  background: linear-gradient(135deg, 
+    rgba(15, 23, 42, 0.95), 
+    rgba(30, 41, 59, 0.95)
+  );
+  border: 2px solid rgba(99, 102, 241, 0.5);
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 
+    0 4px 15px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 20px rgba(99, 102, 241, 0.1);
+  font-weight: 600;
+}
+
+.pill:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+  border-color: rgba(34, 211, 238, 0.8);
+}
+
+.pill.flash {
+  animation: pulse 0.4s ease, glow 0.4s ease;
+}
+
+.pill b {
+  color: #22d3ee;
+  font-weight: 800;
+  margin-left: 6px;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #22d3ee 0%, #6366f1 100%);
+  color: #fff;
+  box-shadow: 
+    0 6px 25px rgba(34, 211, 238, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(34, 211, 238, 0.3);
+}
+
+.btn.primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 10px 35px rgba(34, 211, 238, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(135deg, #22d3ee 0%, #7c3aed 100%);
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, #334155, #475569);
+  color: #e5e7eb;
+  border: 2px solid rgba(148, 163, 184, 0.4);
+  box-shadow: 
+    0 6px 20px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn.secondary:hover {
+  background: linear-gradient(135deg, #475569, #64748b);
+  transform: translateY(-3px);
+  box-shadow: 
+    0 8px 25px rgba(99, 102, 241, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  border-color: rgba(99, 102, 241, 0.6);
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.3), 
+    transparent
+  );
+  transform: skewX(-25deg);
+}
+
+.btn:hover::after {
+  animation: shine 0.8s;
+}
+
+/* ==================== CANVAS ==================== */
+.canvas-wrap {
+  flex: 1;
+  position: relative;
+  background: radial-gradient(circle at 50% 50%, 
+    rgba(14, 165, 233, 0.05) 0%, 
+    rgba(0, 8, 20, 0.95) 100%
+  );
+  overflow: hidden;
+  box-shadow: inset 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+
+.canvas-wrap.flash {
+  animation: screenFlash 0.2s ease;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ==================== TOAST ==================== */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, 
+    rgba(15, 23, 42, 0.95), 
+    rgba(30, 41, 59, 0.95)
+  );
+  backdrop-filter: blur(20px);
+  border: 2px solid rgba(34, 211, 238, 0.5);
+  padding: 12px 24px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 
+    0 10px 40px rgba(34, 211, 238, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #22d3ee;
+  letter-spacing: 0.5px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(10px);
+}
+
+/* ==================== MOBILE CONTROLS ==================== */
+.controls {
+  display: none;
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.joystick {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 4px solid rgba(34, 211, 238, 0.7);
+  position: relative;
+  touch-action: none;
+  pointer-events: auto;
+  background: radial-gradient(circle at 35% 35%, 
+    rgba(99, 102, 241, 0.2), 
+    rgba(34, 211, 238, 0.08)
+  );
+  box-shadow: 
+    inset 0 5px 20px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(34, 211, 238, 0.4),
+    0 8px 35px rgba(0, 0, 0, 0.5),
+    inset 0 -2px 12px rgba(34, 211, 238, 0.2);
+  backdrop-filter: blur(15px);
+  animation: joystickPulse 2s ease-in-out infinite;
+}
+
+.stick {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, 
+    #6366f1 0%, 
+    #22d3ee 50%, 
+    #a855f7 100%
+  );
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 
+    0 5px 20px rgba(34, 211, 238, 0.7),
+    inset 0 2px 8px rgba(255, 255, 255, 0.4),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease-out;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.stick::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, 
+    rgba(255, 255, 255, 0.5), 
+    transparent 60%
+  );
+}
+
+/* ==================== SETTINGS ==================== */
+#settings {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  gap: 16px;
+  padding: 20px;
+}
+
+#settings.active {
+  display: flex;
+  animation: fadeIn 0.3s ease;
+}
+
+#settings h2 {
+  margin-bottom: 20px;
+  font-size: 32px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 900;
+}
+
+.settings-btn {
+  margin: 5px;
+  padding: 14px 32px;
+  border: 2px solid rgba(34, 211, 238, 0.5);
+  border-radius: 12px;
+  background: linear-gradient(135deg, 
+    rgba(99, 102, 241, 0.3), 
+    rgba(34, 211, 238, 0.3)
+  );
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 16px;
+  min-width: 220px;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 25px rgba(34, 211, 238, 0.3);
+}
+
+.settings-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 35px rgba(34, 211, 238, 0.5);
+  border-color: rgba(34, 211, 238, 0.8);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 768px) {
+  .controls { display: flex; }
+  header { padding: 10px; min-height: 20vh; gap: 8px; }
+  .canvas-wrap { height: 80vh; }
+  .logo-container { gap: 8px; }
+  .player-icon { width: 36px; height: 36px; }
+  h1 { font-size: 16px; letter-spacing: 0.5px; }
+  .hud { font-size: 11px; gap: 4px; width: 100%; justify-content: center; }
+  .pill { padding: 5px 8px; font-size: 10px; }
+  .btn { padding: 6px 12px; font-size: 11px; }
+  .joystick { width: 120px; height: 120px; }
+  .stick { width: 50px; height: 50px; }
+}
+
+@media (max-width: 480px) {
+  header { padding: 8px; min-height: 20vh; gap: 6px; }
+  .canvas-wrap { height: 80vh; }
+  .logo-container { gap: 6px; }
+  .player-icon { width: 30px; height: 30px; }
+  h1 { font-size: 13px; letter-spacing: 0.3px; }
+  .hud { font-size: 9px; gap: 3px; width: 100%; justify-content: center; }
+  .pill { padding: 4px 6px; border-width: 1px; }
+  .btn { padding: 5px 8px; font-size: 9px; border-radius: 8px; }
+  .joystick { width: 110px; height: 110px; }
+  .stick { width: 46px; height: 46px; }
+  .controls { bottom: 20px; }
+  .toast { font-size: 13px; padding: 10px 18px; top: 15px; }
+}
+
+@media (min-width: 769px) {
+  .controls { display: none !important; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  header { padding: 8px 12px; min-height: 50px; }
+  .player-icon { width: 32px; height: 32px; }
+  h1 { font-size: 14px; }
+  .hud { font-size: 10px; }
+  .pill { padding: 4px 8px; }
+  .btn { padding: 6px 10px; font-size: 11px; }
+  .controls { bottom: 20px; }
+  .joystick { width: 110px; height: 110px; }
+  .stick { width: 48px; height: 48px; }
+}
+
+/* Performance Mode */
+.low-performance .sakura,
+.low-performance .cloud,
+.low-performance .aurora,
+.low-performance .magic-circle,
+.low-performance .energy-beam,
+.low-performance .light-rays {
+  display: none !important;
+}
+
+.low-performance .player-icon,
+.low-performance h1,
+.low-performance .joystick {
+  animation: none !important;
+}
+</style>
+</head>
+<body>
+<!-- PART 1 ENDS HERE - CONTINUE IN PART 2 -->
+ <!-- PART 2: HTML BODY STRUCTURE -->
+<!-- Copy this after the </style> tag in Part 1 -->
+
+<!-- Anime-style Background Elements -->
+<div class="anime-bg" id="animeBg">
+  <div class="sakura-container" id="sakuraContainer"></div>
+  <div class="light-rays"></div>
+  <div class="aurora" style="top: 10%;"></div>
+  <div class="aurora" style="top: 60%; animation-delay: 4s;"></div>
+</div>
+
+<!-- Main Game Container -->
+<div class="wrap">
+  <section class="card">
+    
+    <!-- Header with HUD -->
+    <header>
+      <div class="logo-container">
+        <div class="player-icon">
+          <canvas id="logoCanvas" width="100" height="100"></canvas>
+        </div>
+        <h1>DODGE & SURVIVE</h1>
+      </div>
+      
+      <div class="hud">
+        <span class="pill">Score: <b id="score">0</b></span>
+        <span class="pill" id="bestPill">Best: <b id="best">0</b></span>
+        <span class="pill">Lives: <b id="lives">3</b></span>
+        <span class="pill">Extreme: <b id="extreme">0</b></span>
+        <span class="pill">Shield: <b id="shield">0.0s</b></span>
+        <span class="pill">Boost: <b id="boost">0.0s</b></span>
+        <span class="pill" id="protectionPill" style="display:none">💕 Pink: <b id="protection">0.0s</b></span>
+        <button id="pause" class="btn secondary">⏸ Pause</button>
+        <button id="restart" class="btn primary">🔄 Restart</button>
+        <button id="openSettings" class="btn secondary">⚙ Settings</button>
+      </div>
+    </header>
+    
+    <!-- Game Canvas Area -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="game"></canvas>
+      <div id="toast" class="toast"></div>
+      
+      <!-- Mobile Joystick Controls -->
+      <div class="controls">
+        <div class="joystick" id="joystick">
+          <div class="stick" id="stick"></div>
+        </div>
+      </div>
+      
+      <!-- Settings Menu -->
+      <div id="settings">
+        <h2>⚙️ Settings</h2>
+        
+        <button id="toggleMusic" class="settings-btn">🎵 Music: ON</button>
+        
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button id="volumeDown" class="settings-btn" style="min-width:60px; padding:14px 20px;">🔉 -</button>
+          <span id="volumeDisplay" style="font-size:18px; font-weight:700; color:#22d3ee; min-width:80px; text-align:center;">40%</span>
+          <button id="volumeUp" class="settings-btn" style="min-width:60px; padding:14px 20px;">🔊 +</button>
+        </div>
+        
+        <button id="toggleSpeed" class="settings-btn">⚡ Speed: x1.0</button>
+        <button id="toggleVibrate" class="settings-btn">📳 Vibrate: ON</button>
+        <button id="togglePerformance" class="settings-btn">🚀 Performance: HIGH</button>
+        
+        <button id="closeSettings" class="settings-btn">✖️ Close</button>
+      </div>
+    </div>
+    
+  </section>
+</div>
+
+<!-- Audio Elements -->
+<audio id="bgmNormal" loop preload="auto">
+  <source src="normal.mp3" type="audio/wav">
+</audio>
+<audio id="bgmExtreme" loop preload="auto">
+  <source src="hard.mp3" type="audio/wav">
+</audio>
+
+<!-- PART 2 ENDS - CONTINUE IN PART 3 FOR JAVASCRIPT -->
+ // ==================== PART 3: CORE GAME LOGIC ====================
+<script>
+
+// ==================== INITIALIZATION & SETUP ====================
+
+// Initialize Anime Background
+function initAnimeBackground() {
+  const performanceMode = localStorage.getItem('dodge_performance') || 'high';
+  
+  if (performanceMode === 'high') {
+    // Sakura petals
+    const sakuraContainer = document.getElementById('sakuraContainer');
+    for (let i = 0; i < 20; i++) {
+      const sakura = document.createElement('div');
+      sakura.className = 'sakura';
+      sakura.style.left = Math.random() * 100 + '%';
+      sakura.style.animationDuration = (Math.random() * 10 + 15) + 's';
+      sakura.style.animationDelay = Math.random() * 10 + 's';
+      sakuraContainer.appendChild(sakura);
+    }
+    
+    // Clouds
+    const animeBg = document.getElementById('animeBg');
+    for (let i = 0; i < 5; i++) {
+      const cloud = document.createElement('div');
+      cloud.className = 'cloud';
+      const size = Math.random() * 150 + 100;
+      cloud.style.width = size + 'px';
+      cloud.style.height = size * 0.6 + 'px';
+      cloud.style.top = (Math.random() * 60 + 10) + '%';
+      cloud.style.left = -size + 'px';
+      cloud.style.animationDuration = (Math.random() * 40 + 60) + 's';
+      cloud.style.animationDelay = Math.random() * 20 + 's';
+      animeBg.appendChild(cloud);
+    }
+    
+    // Stars
+    for (let i = 0; i < 30; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      star.style.animationDelay = Math.random() * 5 + 's';
+      animeBg.appendChild(star);
+    }
+    
+    // Magic circles
+    for (let i = 0; i < 3; i++) {
+      const circle = document.createElement('div');
+      circle.className = 'magic-circle';
+      const size = Math.random() * 200 + 150;
+      circle.style.width = size + 'px';
+      circle.style.height = size + 'px';
+      circle.style.left = Math.random() * 100 + '%';
+      circle.style.top = Math.random() * 100 + '%';
+      circle.style.animationDuration = (Math.random() * 15 + 20) + 's';
+      circle.style.animationDelay = Math.random() * 10 + 's';
+      animeBg.appendChild(circle);
+    }
+    
+    // Energy beams
+    for (let i = 0; i < 3; i++) {
+      const beam = document.createElement('div');
+      beam.className = 'energy-beam';
+      beam.style.top = (Math.random() * 80 + 10) + '%';
+      beam.style.animationDuration = (Math.random() * 3 + 5) + 's';
+      beam.style.animationDelay = Math.random() * 8 + 's';
+      animeBg.appendChild(beam);
+    }
+  }
+}
+
+// Initialize background on load
+initAnimeBackground();
+
+// ==================== LOGO CANVAS ====================
+const logoCanvas = document.getElementById('logoCanvas');
+const logoCtx = logoCanvas.getContext('2d');
+
+function drawLogoPlayer() {
+  logoCtx.clearRect(0, 0, 100, 100);
+  logoCtx.save();
+  logoCtx.translate(50, 50);
+  
+  const g = logoCtx.createRadialGradient(-6, -8, 3, 0, 0, 22);
+  g.addColorStop(0, '#7dd3fc');
+  g.addColorStop(0.6, '#60a5fa');
+  g.addColorStop(1, '#3b82f6');
+  logoCtx.fillStyle = g;
+  logoCtx.beginPath();
+  logoCtx.arc(0, 0, 22, 0, Math.PI * 2);
+  logoCtx.fill();
+  
+  logoCtx.beginPath();
+  logoCtx.ellipse(-8, -14, 8, 5, -0.6, 0, Math.PI * 2);
+  logoCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  logoCtx.fill();
+  
+  const eyeY = -4;
+  const eyeX = 8;
+  ['left', 'right'].forEach((s, i) => {
+    const ex = (i === 0 ? -eyeX : eyeX);
+    logoCtx.beginPath();
+    logoCtx.fillStyle = 'white';
+    logoCtx.ellipse(ex, eyeY, 9, 12, 0, 0, Math.PI * 2);
+    logoCtx.fill();
+    
+    logoCtx.beginPath();
+    logoCtx.fillStyle = '#22c55e';
+    logoCtx.ellipse(ex, eyeY, 4, 5, 0, 0, Math.PI * 2);
+    logoCtx.fill();
+    
+    logoCtx.beginPath();
+    logoCtx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    logoCtx.arc(ex - 3, eyeY - 3, 1.5, 0, Math.PI * 2);
+    logoCtx.fill();
+  });
+  
+  logoCtx.beginPath();
+  logoCtx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+  logoCtx.lineWidth = 2;
+  logoCtx.lineCap = 'round';
+  logoCtx.arc(0, 3, 10, Math.PI * 0.12, Math.PI * 0.88);
+  logoCtx.stroke();
+  
+  logoCtx.restore();
+}
+
+drawLogoPlayer();
+setInterval(drawLogoPlayer, 2000);
+
+// ==================== CANVAS SETUP ====================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+function resize() {
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+}
+
+window.addEventListener('resize', resize);
+resize();
+
+// ==================== UTILITY FUNCTIONS ====================
+const $ = (s) => document.querySelector(s);
+
+const scoreEl = $('#score');
+const bestEl = $('#best');
+const livesEl = $('#lives');
+const extremeEl = $('#extreme');
+const shieldEl = $('#shield');
+const boostEl = $('#boost');
+const protectionEl = $('#protection');
+const protectionPill = $('#protectionPill');
+const pauseBtn = $('#pause');
+const restartBtn = $('#restart');
+const toast = $('#toast');
+const bgmNormal = $('#bgmNormal');
+const bgmExtreme = $('#bgmExtreme');
+
+let best = +localStorage.getItem('dodge_best') || 0;
+bestEl.textContent = best;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function rnd(a, b) {
+  return Math.random() * (b - a) + a;
+}
+
+function clamp(v, a, b) {
+  return Math.max(a, Math.min(v, b));
+}
+
+// ==================== AUDIO SYSTEM ====================
+let musicOn = localStorage.getItem('dodge_music') !== '0';
+let vibrateOn = localStorage.getItem('dodge_vibrate') !== '0';
+let musicStarted = false;
+let bgmVolume = parseFloat(localStorage.getItem('dodge_volume')) || 0.4;
+
+bgmNormal.volume = bgmVolume;
+bgmExtreme.volume = bgmVolume + 0.05;
+
+function startMusicOnFirstMove() {
+  if (!musicStarted && musicOn) {
+    musicStarted = true;
+    bgmNormal.play().catch(() => {
+      console.log('Music autoplay blocked - will retry on movement');
+    });
+  }
+}
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new AudioCtx();
+    } catch (e) {
+      console.log('Audio context not available');
+    }
+  }
+}
+
+function playSound(freq, duration, type = 'sine', volume = 0.15) {
+  try {
+    if (!audioCtx) initAudio();
+    if (!audioCtx) return;
+    
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {
+    console.log('Sound play error:', e);
+  }
+}
+
+// Sound effects
+function playCollectSound() {
+  playSound(800, 0.1, 'sine', 0.2);
+  setTimeout(() => playSound(1200, 0.1, 'sine', 0.15), 50);
+}
+
+function playPowerUpSound() {
+  playSound(600, 0.08, 'square', 0.18);
+  setTimeout(() => playSound(900, 0.08, 'square', 0.18), 60);
+  setTimeout(() => playSound(1400, 0.12, 'sine', 0.2), 120);
+}
+
+function playHitSound() {
+  playSound(180, 0.15, 'sawtooth', 0.25);
+  setTimeout(() => playSound(120, 0.2, 'sawtooth', 0.2), 80);
+}
+
+function playGameOverSound() {
+  playSound(440, 0.2, 'sawtooth', 0.25);
+  setTimeout(() => playSound(330, 0.2, 'sawtooth', 0.25), 150);
+  setTimeout(() => playSound(220, 0.3, 'sawtooth', 0.25), 300);
+}
+
+function playExtremeStartSound() {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => playSound(1000 + i * 200, 0.08, 'square', 0.2), i * 60);
+  }
+}
+
+function playScoreSound() {
+  playSound(1000, 0.06, 'sine', 0.15);
+  setTimeout(() => playSound(1500, 0.06, 'sine', 0.15), 40);
+}
+
+function playKissSound() {
+  playSound(1200, 0.15, 'sine', 0.25);
+  setTimeout(() => playSound(1500, 0.15, 'sine', 0.2), 80);
+  setTimeout(() => playSound(1800, 0.2, 'sine', 0.18), 160);
+}
+
+function playPinkGirlSound() {
+  playSound(1500, 0.12, 'sine', 0.22);
+  setTimeout(() => playSound(1800, 0.12, 'sine', 0.2), 70);
+  setTimeout(() => playSound(2100, 0.15, 'sine', 0.18), 140);
+}
+
+// ==================== GAME CONSTANTS ====================
+const EXTREME_TRIGGER_MS = 60000;
+const EXTREME_DURATION_MS = 45000;
+
+// Score milestones for special events
+const MILESTONES = {
+  DANCE_CELEBRATION: 1000,
+  PINK_GIRL_APPEARS: 2000,
+  ANGRY_MONSTERS: 3000,
+  SPEED_BOOST_RAIN: 4000,
+  SHIELD_PARTY: 5000,
+  DOUBLE_POINTS: 6000,
+  INVINCIBILITY: 7000,
+  LIFE_BONUS: 8000,
+  MEGA_BOOST: 9000,
+  ULTIMATE_POWER: 10000
+};
+
+// ==================== GAME STATE ====================
+const state = {
+  running: true,
+  score: 0,
+  lives: 3,
+  t: 0,
+  player: {
+    x: 200,
+    y: 200,
+    r: 18 * dpr,
+    vx: 0,
+    vy: 0,
+    speed: 0.6 * dpr,
+    shieldTimer: 0,
+    bounce: 0,
+    speedBoostTimer: 0,
+    speedBoostMult: 1,
+    trail: [],
+    isHappy: false,
+    happyTimer: 0
+  },
+  enemies: [],
+  orbs: [],
+  powerups: [],
+  particles: [],
+  inputs: { up: 0, down: 0, left: 0, right: 0 },
+  speedMult: 1.0,
+  difficulty: 1,
+  extremeRounds: 0,
+  inExtreme: false,
+  extremeTimer: 0,
+  
+  // Special events tracking
+  playerDanceTimer: 0,
+  danceTriggered: false,
+  angryMonstersTimer: 0,
+  angryMonstersTriggered: false,
+  doublePointsTimer: 0,
+  doublePointsTriggered: false,
+  invincibilityTimer: 0,
+  invincibilityTriggered: false,
+  
+  // Pink Girl system
+  pinkGirl: null,
+  pinkGirlTriggered: false,
+  pinkGirlProtectionTimer: 0,
+  pinkGirlKisses: [],
+  
+  // Wave spawning
+  _last10: 0,
+  _last40: 0,
+  
+  // Milestone tracking
+  milestonesReached: {}
+};
+
+// Initialize audio on user interaction
+document.addEventListener('click', initAudio, { once: true });
+document.addEventListener('touchstart', initAudio, { once: true });
+
+// ==================== INPUT HANDLING ====================
+const keys = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  w: 'up',
+  a: 'left',
+  s: 'down',
+  d: 'right'
+};
+
+window.addEventListener('keydown', (e) => {
+  const k = keys[e.key];
+  if (k) state.inputs[k] = 1;
+  
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.running = !state.running;
+    pauseBtn.textContent = state.running ? '⏸ Pause' : '▶ Resume';
+  }
+  
+  if (e.key === '+' || e.key === '=') {
+    cycleSpeed();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const k = keys[e.key];
+  if (k) state.inputs[k] = 0;
+});
+
+pauseBtn.onclick = () => {
+  state.running = !state.running;
+  pauseBtn.textContent = state.running ? '⏸ Pause' : '▶ Resume';
+};
+
+restartBtn.onclick = () => start();
+// ==================== PART 4: GAME ENTITIES & PINK GIRL SYSTEM ====================
+// Add this after Part 3
+
+// ==================== SPAWN FUNCTIONS ====================
+
+function spawnEnemy() {
+  const size = rnd(18, 28) * dpr;
+  let sp = rnd(0.14, 0.22) * dpr * state.difficulty * state.speedMult;
+  
+  if (state.inExtreme) sp *= 2.2;
+  if (state.angryMonstersTimer > 0) sp *= 1.3;
+  
+  let x, y, vx, vy;
+  
+  if (Math.random() < 0.5) {
+    x = rnd(0, canvas.width);
+    y = -size;
+    vx = rnd(-0.05, 0.05) * dpr;
+    vy = sp;
+  } else {
+    x = canvas.width + size;
+    y = rnd(0, canvas.height);
+    vx = -sp;
+    vy = rnd(-0.05, 0.05) * dpr;
+  }
+  
+  state.enemies.push({ x, y, vx, vy, size, wobble: 0 });
+}
+
+function spawnLittleMonster() {
+  const size = 12 * dpr;
+  const sp = rnd(0.18, 0.32) * dpr * state.difficulty * (state.inExtreme ? 1.6 : 1);
+  
+  let x, y, vx, vy;
+  
+  if (Math.random() < 0.5) {
+    x = rnd(0, canvas.width);
+    y = -size;
+    vx = rnd(-0.06, 0.06) * dpr;
+    vy = sp;
+  } else {
+    x = canvas.width + size;
+    y = rnd(0, canvas.height);
+    vx = -sp;
+    vy = rnd(-0.06, 0.06) * dpr;
+  }
+  
+  state.enemies.push({ x, y, vx, vy, size, small: true, wobble: 0 });
+}
+
+function spawnOrb() {
+  state.orbs.push({
+    x: rnd(40, canvas.width - 40),
+    y: rnd(40, canvas.height - 40),
+    r: 10 * dpr,
+    t: 0,
+    type: 'shield',
+    pulse: 0
+  });
+}
+
+function spawnPowerup(type = null) {
+  if (!type) {
+    type = Math.random() < 0.55 ? 'life' : 'speed';
+  }
+  
+  state.powerups.push({
+    x: rnd(40, canvas.width - 40),
+    y: rnd(40, canvas.height - 40),
+    r: 12 * dpr,
+    t: 0,
+    type,
+    pulse: 0
+  });
+}
+
+// ==================== PINK GIRL SYSTEM ====================
+
+function spawnPinkGirl() {
+  const startX = canvas.width + 50 * dpr;
+  const startY = rnd(canvas.height * 0.3, canvas.height * 0.7);
+  
+  state.pinkGirl = {
+    x: startX,
+    y: startY,
+    r: 20 * dpr,
+    targetX: state.player.x + 60 * dpr,
+    targetY: state.player.y,
+    phase: 'approach', // approach -> protect -> leave
+    timer: 0,
+    protectionDuration: 7000, // 7 seconds protection
+    bounce: 0,
+    blinkTimer: 0,
+    hairWave: 0,
+    handAngle: 0,
+    handAnimTimer: 0,
+    slapsThisVisit: 0
+  };
+  
+  state.pinkGirlProtectionTimer = 7000;
+  state.player.isHappy = true;
+  state.player.happyTimer = 8000;
+  
+  protectionPill.style.display = 'block';
+  
+  showToast('💕 Pink Girl protects you!');
+  playPinkGirlSound();
+  spawnParticles(startX, startY, '#ec4899', 30);
+}
+
+function updatePinkGirl(dt) {
+  if (!state.pinkGirl) return;
+  
+  const pg = state.pinkGirl;
+  pg.timer += dt;
+  pg.bounce = (Math.sin(state.t / 100) + 1) / 2 * 3;
+  pg.blinkTimer += dt;
+  pg.hairWave += dt * 0.003;
+  pg.handAnimTimer += dt;
+  
+  // Phase 1: Approach player
+  if (pg.phase === 'approach') {
+    const dx = pg.targetX - pg.x;
+    const dy = pg.targetY - pg.y;
+    const dist = Math.hypot(dx, dy);
+    
+    if (dist > 5) {
+      pg.x += dx * 0.04;
+      pg.y += dy * 0.04;
+      
+      // Update target to follow player
+      pg.targetX = state.player.x + 60 * dpr;
+      pg.targetY = state.player.y;
+    } else {
+      pg.phase = 'protect';
+      showToast('💗 Protected for 7 seconds!');
+    }
+  }
+  
+  // Phase 2: Protect (stay near player, attack enemies)
+  if (pg.phase === 'protect') {
+    // Follow player smoothly
+    pg.targetX = state.player.x + 60 * dpr;
+    pg.targetY = state.player.y;
+    
+    const dx = pg.targetX - pg.x;
+    const dy = pg.targetY - pg.y;
+    
+    pg.x += dx * 0.06;
+    pg.y += dy * 0.06;
+    
+    // Attack nearby enemies
+    state.enemies.forEach((e, idx) => {
+      const dist = Math.hypot(e.x - pg.x, e.y - pg.y);
+      
+      if (dist < 80 * dpr) {
+        // Pink girl slaps the enemy!
+        pg.handAngle = Math.atan2(e.y - pg.y, e.x - pg.x);
+        pg.handAnimTimer = 0;
+        pg.slapsThisVisit++;
+        
+        // Remove enemy with particle effect
+        spawnParticles(e.x, e.y, '#f87171', 20);
+        spawnHearts(e.x, e.y, 3);
+        state.enemies.splice(idx, 1);
+        
+        playCollectSound();
+      }
+    });
+    
+    // Count down protection timer
+    state.pinkGirlProtectionTimer -= dt;
+    protectionEl.textContent = (state.pinkGirlProtectionTimer / 1000).toFixed(1) + 's';
+    
+    if (state.pinkGirlProtectionTimer <= 0) {
+      pg.phase = 'leave';
+      state.pinkGirlProtectionTimer = 0;
+      protectionPill.style.display = 'none';
+    }
+  }
+  
+  // Phase 3: Leave with kiss
+  if (pg.phase === 'leave') {
+    // Move towards player for kiss
+    const dx = state.player.x - pg.x;
+    const dy = state.player.y - pg.y;
+    const dist = Math.hypot(dx, dy);
+    
+    if (dist > 5) {
+      pg.x += dx * 0.08;
+      pg.y += dy * 0.08;
+    } else {
+      // Kiss and leave
+      spawnHearts(pg.x, pg.y, 15);
+      playKissSound();
+      showToast(`💋 ${pg.slapsThisVisit} enemies defeated! Goodbye~`);
+      
+      state.pinkGirl = null;
+      state.player.isHappy = false;
+      
+      // Bonus points for protection
+      state.score += pg.slapsThisVisit * 50;
+    }
+  }
+}
+
+// ==================== COLLISION DETECTION ====================
+
+function hitPlayer(e) {
+  // Pink girl protection
+  if (state.pinkGirlProtectionTimer > 0) {
+    return false;
+  }
+  
+  // Invincibility
+  if (state.invincibilityTimer > 0) {
+    return false;
+  }
+  
+  return Math.hypot(e.x - state.player.x, e.y - state.player.y) < state.player.r + e.size * 0.7;
+}
+
+function grabOrb(o) {
+  return Math.hypot(o.x - state.player.x, o.y - state.player.y) < state.player.r + o.r;
+}
+
+function grabPowerup(pu) {
+  return Math.hypot(pu.x - state.player.x, pu.y - state.player.y) < state.player.r + pu.r;
+}
+
+// ==================== PARTICLE EFFECTS ====================
+
+function spawnParticles(x, y, color, count = 20) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * 2 * Math.PI;
+    const spd = rnd(2, 5);
+    
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      t: 800,
+      color,
+      size: rnd(2, 5) * dpr
+    });
+  }
+}
+
+function spawnHearts(x, y, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = rnd(0, Math.PI * 2);
+    const spd = rnd(1, 3);
+    
+    state.pinkGirlKisses.push({
+      x,
+      y,
+      vx: Math.cos(ang) * spd * 0.5,
+      vy: Math.sin(ang) * spd * 0.5 - 2,
+      t: 1500,
+      size: rnd(6, 12) * dpr,
+      rotation: rnd(0, Math.PI * 2),
+      rotSpeed: rnd(-0.05, 0.05)
+    });
+  }
+}
+
+// ==================== MUSIC CONTROL ====================
+
+function switchToNormalMusic() {
+  bgmExtreme.pause();
+  bgmExtreme.currentTime = 0;
+  
+  if (musicOn) {
+    bgmNormal.play().catch((err) => {
+      console.log('Normal music autoplay blocked:', err);
+    });
+  }
+}
+
+function switchToExtremeMusic() {
+  bgmNormal.pause();
+  bgmNormal.currentTime = 0;
+  
+  if (musicOn) {
+    bgmExtreme.play().catch((err) => {
+      console.log('Extreme music autoplay blocked:', err);
+    });
+  }
+}
+
+// ==================== MILESTONE SYSTEM ====================
+
+function checkMilestones() {
+  const s = state.score;
+  const m = state.milestonesReached;
+  
+  // 1000 - Dance celebration
+  if (s >= MILESTONES.DANCE_CELEBRATION && !m.dance) {
+    m.dance = true;
+    state.playerDanceTimer = 5000;
+    showToast('🎉 1000 POINTS - Dance Time!');
+    playPowerUpSound();
+    spawnParticles(state.player.x, state.player.y, '#fbbf24', 50);
+  }
+  
+  // 2000 - Pink Girl appears
+  if (s >= MILESTONES.PINK_GIRL_APPEARS && !m.pinkGirl && !state.pinkGirl) {
+    m.pinkGirl = true;
+    spawnPinkGirl();
+  }
+  
+  // 3000 - Angry monsters
+  if (s >= MILESTONES.ANGRY_MONSTERS && !m.angry) {
+    m.angry = true;
+    state.angryMonstersTimer = 4000;
+    showToast('😡 3000 POINTS - Monsters Enraged!');
+    playExtremeStartSound();
+    spawnParticles(state.player.x, state.player.y, '#ef4444', 50);
+  }
+  
+  // 4000 - Speed boost rain
+  if (s >= MILESTONES.SPEED_BOOST_RAIN && !m.speedRain) {
+    m.speedRain = true;
+    showToast('⚡ 4000 POINTS - Speed Boost Rain!');
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => spawnPowerup('speed'), i * 300);
+    }
+  }
+  
+  // 5000 - Shield party
+  if (s >= MILESTONES.SHIELD_PARTY && !m.shieldParty) {
+    m.shieldParty = true;
+    showToast('🛡️ 5000 POINTS - Shield Party!');
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => spawnOrb(), i * 400);
+    }
+  }
+  
+  // 6000 - Double points
+  if (s >= MILESTONES.DOUBLE_POINTS && !m.doublePoints) {
+    m.doublePoints = true;
+    state.doublePointsTimer = 10000;
+    showToast('✨ 6000 POINTS - Double Score (10s)!');
+    playPowerUpSound();
+  }
+  
+  // 7000 - Invincibility
+  if (s >= MILESTONES.INVINCIBILITY && !m.invincibility) {
+    m.invincibility = true;
+    state.invincibilityTimer = 8000;
+    showToast('🌟 7000 POINTS - Invincible (8s)!');
+    playPowerUpSound();
+    spawnParticles(state.player.x, state.player.y, '#fbbf24', 60);
+  }
+  
+  // 8000 - Life bonus
+  if (s >= MILESTONES.LIFE_BONUS && !m.lifeBonus) {
+    m.lifeBonus = true;
+    state.lives += 2;
+    livesEl.textContent = state.lives;
+    showToast('❤️❤️ 8000 POINTS - +2 Lives!');
+    playPowerUpSound();
+    spawnParticles(state.player.x, state.player.y, '#60a5fa', 50);
+  }
+  
+  // 9000 - Mega boost
+  if (s >= MILESTONES.MEGA_BOOST && !m.megaBoost) {
+    m.megaBoost = true;
+    state.player.speedBoostTimer = 12000;
+    state.player.speedBoostMult = 2.5;
+    showToast('🚀 9000 POINTS - MEGA BOOST (12s)!');
+    playPowerUpSound();
+    spawnParticles(state.player.x, state.player.y, '#a855f7', 70);
+  }
+  
+  // 10000 - Ultimate power
+  if (s >= MILESTONES.ULTIMATE_POWER && !m.ultimate) {
+    m.ultimate = true;
+    state.player.shieldTimer = 15000;
+    state.player.speedBoostTimer = 15000;
+    state.player.speedBoostMult = 3.0;
+    state.invincibilityTimer = 5000;
+    state.lives += 3;
+    livesEl.textContent = state.lives;
+    showToast('🏆 10000 POINTS - ULTIMATE POWER!');
+    playExtremeStartSound();
+    
+    for (let i = 0; i < 100; i++) {
+      setTimeout(() => {
+        spawnParticles(
+          rnd(0, canvas.width),
+          rnd(0, canvas.height),
+          ['#fbbf24', '#ec4899', '#22d3ee', '#a855f7'][Math.floor(Math.random() * 4)],
+          10
+        );
+      }, i * 50);
+    }
+  }
+}
+// ==================== PART 5: UPDATE LOOP & MAIN DRAW ====================
+// Add this after Part 4
+
+// ==================== GAME START/RESTART ====================
+
+function start() {
+  state.running = true;
+  pauseBtn.textContent = '⏸ Pause';
+  
+  Object.assign(state, {
+    score: 0,
+    lives: 3,
+    t: 0,
+    difficulty: 1,
+    enemies: [],
+    orbs: [],
+    powerups: [],
+    particles: [],
+    extremeRounds: 0,
+    inExtreme: false,
+    extremeTimer: 0,
+    playerDanceTimer: 0,
+    angryMonstersTimer: 0,
+    doublePointsTimer: 0,
+    invincibilityTimer: 0,
+    pinkGirl: null,
+    pinkGirlProtectionTimer: 0,
+    pinkGirlKisses: [],
+    _last10: 0,
+    _last40: 0,
+    milestonesReached: {}
+  });
+  
+  state.player = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    r: 18 * dpr,
+    vx: 0,
+    vy: 0,
+    speed: 0.6 * dpr,
+    shieldTimer: 0,
+    bounce: 0,
+    speedBoostTimer: 0,
+    speedBoostMult: 1,
+    trail: [],
+    isHappy: false,
+    happyTimer: 0
+  };
+  
+  scoreEl.textContent = 0;
+  livesEl.textContent = 3;
+  extremeEl.textContent = 0;
+  shieldEl.textContent = '0.0s';
+  boostEl.textContent = '0.0s';
+  protectionEl.textContent = '0.0s';
+  protectionPill.style.display = 'none';
+  
+  showToast('🎮 Move to start music!');
+  
+  musicStarted = false;
+  bgmNormal.pause();
+  bgmNormal.currentTime = 0;
+  bgmExtreme.pause();
+  bgmExtreme.currentTime = 0;
+}
+
+// ==================== GAMEPAD SUPPORT ====================
+
+let gpIndex = null;
+
+function pollGamepad() {
+  const gps = navigator.getGamepads && navigator.getGamepads();
+  if (!gps) return;
+  
+  for (let i = 0; i < gps.length; i++) {
+    const g = gps[i];
+    if (g) {
+      gpIndex = i;
+      state.inputs.left = g.axes[0] < -0.4 ? 1 : 0;
+      state.inputs.right = g.axes[0] > 0.4 ? 1 : 0;
+      state.inputs.up = g.axes[1] < -0.4 ? 1 : 0;
+      state.inputs.down = g.axes[1] > 0.4 ? 1 : 0;
+    }
+  }
+}
+
+window.addEventListener('gamepadconnected', (e) => {
+  gpIndex = e.gamepad.index;
+  showToast('🎮 Gamepad connected');
+});
+
+window.addEventListener('gamepaddisconnected', (e) => {
+  gpIndex = null;
+});
+
+// ==================== MAIN UPDATE FUNCTION ====================
+
+function update(dt) {
+  state.t += dt;
+  
+  // Score calculation with double points bonus
+  const scoreMultiplier = state.doublePointsTimer > 0 ? 2 : 1;
+  state.score += dt * 0.012 * state.speedMult * scoreMultiplier;
+  scoreEl.textContent = Math.floor(state.score);
+  
+  // Update best score
+  if (state.score > best) {
+    best = Math.floor(state.score);
+    localStorage.setItem('dodge_best', best);
+    bestEl.textContent = best;
+    
+    const bp = document.getElementById('bestPill');
+    bp.classList.add('flash');
+    setTimeout(() => bp.classList.remove('flash'), 400);
+  }
+  
+  // Check milestones
+  checkMilestones();
+  
+  // Update timers
+  if (state.angryMonstersTimer > 0) {
+    state.angryMonstersTimer -= dt;
+    if (state.angryMonstersTimer <= 0) {
+      state.angryMonstersTimer = 0;
+      showToast('😌 Monsters calmed down');
+    }
+  }
+  
+  if (state.doublePointsTimer > 0) {
+    state.doublePointsTimer -= dt;
+    if (state.doublePointsTimer <= 0) {
+      state.doublePointsTimer = 0;
+      showToast('✨ Double points ended');
+    }
+  }
+  
+  if (state.invincibilityTimer > 0) {
+    state.invincibilityTimer -= dt;
+    if (state.invincibilityTimer <= 0) {
+      state.invincibilityTimer = 0;
+      showToast('🌟 Invincibility ended');
+    }
+  }
+  
+  // Extreme mode trigger
+  if (!state.inExtreme && state.t > EXTREME_TRIGGER_MS) {
+    state.inExtreme = true;
+    state.extremeTimer = 0;
+    showToast('⚠️ EXTREME MODE!');
+    playExtremeStartSound();
+    switchToExtremeMusic();
+    spawnParticles(state.player.x, state.player.y, '#ef4444', 40);
+  }
+  
+  if (state.inExtreme) {
+    state.extremeTimer += dt;
+    if (state.extremeTimer > EXTREME_DURATION_MS) {
+      state.inExtreme = false;
+      state.t = 0;
+      state.extremeRounds++;
+      extremeEl.textContent = state.extremeRounds;
+      showToast('✅ EXTREME SURVIVED!');
+      playPowerUpSound();
+      switchToNormalMusic();
+      spawnParticles(state.player.x, state.player.y, '#22c55e', 60);
+    }
+  }
+  
+  // Pink Girl update
+  updatePinkGirl(dt);
+  
+  // Update kiss hearts
+  state.pinkGirlKisses = state.pinkGirlKisses.filter((k) => {
+    k.x += k.vx;
+    k.y += k.vy;
+    k.vy -= 0.08;
+    k.rotation += k.rotSpeed;
+    k.t -= dt;
+    return k.t > 0;
+  });
+  
+  // Player happiness timer
+  if (state.player.happyTimer > 0) {
+    state.player.happyTimer -= dt;
+    if (state.player.happyTimer <= 0) {
+      state.player.isHappy = false;
+    }
+  }
+  
+  // Difficulty scaling
+  state.difficulty = 1 + state.t / 20000;
+  
+  // Spawn little monster every 10 seconds
+  const loop10Index = Math.floor(state.t / 10000);
+  if (loop10Index > state._last10) {
+    state._last10 = loop10Index;
+    spawnLittleMonster();
+  }
+  
+  // Wave spawning every 40 seconds
+  const loop40Index = Math.floor(state.t / 40000);
+  if (loop40Index > state._last40) {
+    state._last40 = loop40Index;
+    
+    for (let i = 0; i < 6; i++) {
+      spawnEnemy();
+    }
+    
+    state.powerups.push({
+      x: Math.max(60, Math.min(canvas.width - 60, canvas.width / 2 + rnd(-120, 120))),
+      y: Math.max(60, Math.min(canvas.height - 60, canvas.height / 2 + rnd(-80, 80))),
+      r: 12 * dpr,
+      t: 0,
+      type: Math.random() < 0.5 ? 'life' : 'speed',
+      pulse: 0
+    });
+    
+    showToast(`🌊 WAVE ${loop40Index}!`);
+    playScoreSound();
+  }
+  
+  // Random spawning
+  if (Math.random() < dt / (state.inExtreme ? 320 : 600)) spawnEnemy();
+  if (Math.random() < dt / 5200) spawnOrb();
+  if (Math.random() < dt / 34000) spawnPowerup();
+  
+  // Player timers
+  const p = state.player;
+  
+  if (p.shieldTimer > 0) {
+    p.shieldTimer -= dt;
+    if (p.shieldTimer <= 0) {
+      p.shieldTimer = 0;
+      showToast('🛡️ Shield expired');
+    }
+  }
+  
+  if (p.speedBoostTimer > 0) {
+    p.speedBoostTimer -= dt;
+    if (p.speedBoostTimer <= 0) {
+      p.speedBoostTimer = 0;
+      p.speedBoostMult = 1;
+      showToast('⚡ Boost ended');
+    }
+  }
+  
+  if (state.playerDanceTimer > 0) {
+    state.playerDanceTimer -= dt;
+    if (state.playerDanceTimer < 0) state.playerDanceTimer = 0;
+  }
+  
+  // Update HUD
+  shieldEl.textContent = (p.shieldTimer / 1000).toFixed(1) + 's';
+  boostEl.textContent = (p.speedBoostTimer / 1000).toFixed(1) + 's';
+  
+  // Player movement
+  const ax = state.inputs.right - state.inputs.left;
+  const ay = state.inputs.down - state.inputs.up;
+  const speedFactor = p.speedBoostMult || 1;
+  
+  if ((ax !== 0 || ay !== 0) && !musicStarted) {
+    startMusicOnFirstMove();
+  }
+  
+  p.vx = p.vx * 0.78 + ax * p.speed * dt * 0.06 * state.speedMult * speedFactor;
+  p.vy = p.vy * 0.78 + ay * p.speed * dt * 0.06 * state.speedMult * speedFactor;
+  p.x = clamp(p.x + p.vx, p.r, canvas.width - p.r);
+  p.y = clamp(p.y + p.vy, p.r, canvas.height - p.r);
+  p.bounce = (Math.sin(state.t / 120) + 1) / 2 * 2;
+  
+  // Trail effect
+  if (p.speedBoostTimer > 0 || state.playerDanceTimer > 0) {
+    p.trail.push({ x: p.x, y: p.y, t: 300 });
+  }
+  p.trail = p.trail.filter((t) => {
+    t.t -= dt;
+    return t.t > 0;
+  });
+  
+  // Enemy updates
+  state.enemies = state.enemies.filter((e) => {
+    e.x += e.vx * dt * state.speedMult;
+    e.y += e.vy * dt * state.speedMult;
+    e.wobble = (e.wobble || 0) + dt * 0.01;
+    
+    if (hitPlayer(e)) {
+      if (p.shieldTimer > 0) {
+        p.shieldTimer = 0;
+        showToast('🛡️ Shield saved!');
+        spawnParticles(p.x, p.y, '#22c55e', 30);
+        playCollectSound();
+      } else {
+        state.lives--;
+        livesEl.textContent = state.lives;
+        showToast('💥 OUCH!');
+        spawnParticles(p.x, p.y, '#f87171', 40);
+        flashScreen();
+        
+        if (navigator.vibrate && vibrateOn) navigator.vibrate(120);
+        playHitSound();
+        
+        if (state.lives <= 0) {
+          gameOver();
+          return false;
+        }
+      }
+      return false;
+    }
+    
+    return e.x > -60 && e.y > -60 && e.x < canvas.width + 60 && e.y < canvas.height + 60;
+  });
+  
+  // Orb updates
+  state.orbs = state.orbs.filter((o) => {
+    o.t += dt;
+    o.pulse = (o.pulse || 0) + dt * 0.005;
+    
+    if (grabOrb(o)) {
+      if (o.type === 'shield') {
+        p.shieldTimer = 6000;
+        showToast('🛡️ SHIELD ON');
+        spawnParticles(o.x, o.y, '#86efac', 25);
+        playCollectSound();
+      }
+      return false;
+    }
+    
+    return o.t < 12000;
+  });
+  
+  // Powerup updates
+  state.powerups = state.powerups.filter((pu) => {
+    pu.t += dt;
+    pu.pulse = (pu.pulse || 0) + dt * 0.005;
+    
+    if (grabPowerup(pu)) {
+      if (pu.type === 'life') {
+        state.lives++;
+        livesEl.textContent = state.lives;
+        showToast('❤️ EXTRA LIFE!');
+        spawnParticles(pu.x, pu.y, '#60a5fa', 30);
+        
+        if (navigator.vibrate && vibrateOn) navigator.vibrate([40, 20, 40]);
+        playPowerUpSound();
+      }
+      
+      if (pu.type === 'speed') {
+        p.speedBoostTimer = 6000;
+        p.speedBoostMult = 1.8;
+        showToast('⚡ SPEED BOOST!');
+        spawnParticles(pu.x, pu.y, '#facc15', 30);
+        
+        if (navigator.vibrate && vibrateOn) navigator.vibrate([60, 20, 60]);
+        playPowerUpSound();
+      }
+      
+      return false;
+    }
+    
+    return pu.t < 12000;
+  });
+  
+  // Particle updates
+  state.particles = state.particles.filter((pt) => {
+    pt.x += pt.vx * state.speedMult;
+    pt.y += pt.vy * state.speedMult;
+    pt.vy += 0.1;
+    pt.t -= dt;
+    return pt.t > 0;
+  });
+}
+
+// ==================== MAIN DRAW FUNCTION ====================
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Enhanced grid with neon glow
+  ctx.globalAlpha = 0.08;
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  
+  const gridSize = 50 * dpr;
+  for (let x = 0; x < canvas.width; x += gridSize) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+  }
+  for (let y = 0; y < canvas.height; y += gridSize) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+  }
+  
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  
+  // Extreme mode background effect
+  if (state.inExtreme) {
+    const extremeGrad = ctx.createRadialGradient(
+      canvas.width / 2,
+      canvas.height / 2,
+      0,
+      canvas.width / 2,
+      canvas.height / 2,
+      Math.max(canvas.width, canvas.height) / 2
+    );
+    extremeGrad.addColorStop(0, 'rgba(120, 0, 0, 0.1)');
+    extremeGrad.addColorStop(1, 'rgba(168, 28, 175, 0.15)');
+    ctx.fillStyle = extremeGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  
+  // Invincibility glow
+  if (state.invincibilityTimer > 0) {
+    const pulse = Math.sin(performance.now() / 100) * 0.1 + 0.15;
+    const invGrad = ctx.createRadialGradient(
+      state.player.x,
+      state.player.y,
+      0,
+      state.player.x,
+      state.player.y,
+      state.player.r * 8
+    );
+    invGrad.addColorStop(0, `rgba(250, 204, 21, ${pulse})`);
+    invGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = invGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  
+  // Draw particles
+  state.particles.forEach((pt) => {
+    ctx.globalAlpha = Math.max(pt.t / 800, 0);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  
+  // Draw kiss hearts
+  state.pinkGirlKisses.forEach(drawKissHeart);
+  
+  // Draw game entities
+  state.enemies.forEach(drawMonster);
+  state.orbs.forEach(drawShieldOrb);
+  state.powerups.forEach(drawPowerup);
+  
+  // Draw pink girl
+  if (state.pinkGirl) {
+    drawPinkGirl(state.pinkGirl);
+  }
+  
+  // Draw player
+  drawCutePlayer(state.player);
+  
+  // Dance celebration particles
+  if (state.playerDanceTimer > 0) {
+    for (let i = 0; i < 2; i++) {
+      state.particles.push({
+        x: state.player.x + rnd(-state.player.r, state.player.r),
+        y: state.player.y + rnd(-state.player.r, state.player.r),
+        vx: rnd(-1, 1),
+        vy: rnd(-2, 0),
+        t: 400,
+        color: ['#fbbf24', '#3b82f6', '#a855f7'][Math.floor(Math.random() * 3)],
+        size: rnd(2, 4) * dpr
+      });
+    }
+  }
+  
+  // Pause overlay
+  if (!state.running) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${28 * dpr}px sans-serif`;
+    ctx.fillText('⏸️ PAUSED', canvas.width / 2, canvas.height / 2);
+  }
+}
+
+// ==================== GAME OVER ====================
+
+function gameOver() {
+  state.running = false;
+  pauseBtn.textContent = '▶ Resume';
+  showToast('💀 GAME OVER');
+  
+  bgmNormal.pause();
+  bgmExtreme.pause();
+  playGameOverSound();
+  
+  showGameOverOverlay();
+}
+
+function flashScreen() {
+  const wrap = document.getElementById('canvasWrap');
+  wrap.classList.add('flash');
+  setTimeout(() => wrap.classList.remove('flash'), 200);
+}
+
+function showGameOverOverlay() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(30, 41, 59, 0.95));
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    color: white;
+    gap: 20px;
+    animation: fadeIn 0.3s ease;
+  `;
+  
+  overlay.innerHTML = `
+    <h2 style="font-size: 48px; margin-bottom: 20px; background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900;">💀 GAME OVER</h2>
+    <div style="background: rgba(15, 23, 42, 0.8); padding: 30px 50px; border-radius: 20px; border: 2px solid rgba(34, 211, 238, 0.4); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);">
+      <p style="font-size: 24px; margin: 10px 0;">Final Score: <span style="color: #22d3ee; font-weight: 900;">${Math.floor(state.score)}</span></p>
+      <p style="font-size: 20px; margin: 10px 0; color: #fbbf24;">Best Score: <span style="font-weight: 900;">${best}</span></p>
+      <p style="font-size: 18px; margin: 10px 0; color: #a855f7;">Extreme Rounds: <span style="font-weight: 700;">${state.extremeRounds}</span></p>
+    </div>
+    <button class="settings-btn" style="margin-top: 20px; font-size: 18px; padding: 16px 40px;">🔄 RESTART</button>
+  `;
+  
+  overlay.querySelector('button').onclick = () => {
+    overlay.remove();
+    start();
+  };
+  
+  document.querySelector('.canvas-wrap').appendChild(overlay);
+}
+
+// ==================== MAIN GAME LOOP ====================
+
+let last = performance.now();
+
+function loop(now) {
+  const dt = Math.min(50, now - last);
+  last = now;
+  
+  if (state.running) update(dt);
+  draw();
+  
+  if (gpIndex !== null) pollGamepad();
+  
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+// ==================== PART 6: DRAWING FUNCTIONS ====================
+// Add this after Part 5
+
+// ==================== DRAW KISS HEART ====================
+
+function drawKissHeart(k) {
+  ctx.save();
+  ctx.translate(k.x, k.y);
+  ctx.rotate(k.rotation);
+  ctx.globalAlpha = Math.max(k.t / 1500, 0);
+  
+  const scale = k.size / 10;
+  ctx.scale(scale, scale);
+  
+  // Heart shape
+  ctx.beginPath();
+  ctx.fillStyle = '#ec4899';
+  ctx.moveTo(0, -3);
+  ctx.bezierCurveTo(-5, -8, -10, -3, -10, 2);
+  ctx.bezierCurveTo(-10, 7, 0, 12, 0, 12);
+  ctx.bezierCurveTo(0, 12, 10, 7, 10, 2);
+  ctx.bezierCurveTo(10, -3, 5, -8, 0, -3);
+  ctx.fill();
+  
+  // Shine
+  ctx.beginPath();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+  ctx.arc(-3, -4, 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.restore();
+}
+
+// ==================== DRAW PINK GIRL ====================
+
+function drawPinkGirl(pg) {
+  ctx.save();
+  ctx.translate(pg.x, pg.y);
+  
+  // Glow effect
+  const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, pg.r * 3);
+  glowGrad.addColorStop(0, 'rgba(236, 72, 153, 0.4)');
+  glowGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, pg.r * 3, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Shadow
+  ctx.beginPath();
+  ctx.ellipse(0, pg.r + 8 * dpr + (pg.bounce * 0.6), pg.r * 1.1, pg.r * 0.45, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.fill();
+  
+  // Hair (behind head)
+  ctx.fillStyle = '#ec4899';
+  for (let i = 0; i < 8; i++) {
+    const angle = -Math.PI * 0.6 + i * Math.PI * 0.15;
+    const hairLen = pg.r * 1.8;
+    const wave = Math.sin(pg.hairWave + i * 0.5) * 3;
+    const x1 = Math.cos(angle) * pg.r * 0.85;
+    const y1 = Math.sin(angle) * pg.r * 0.85 - pg.bounce * 0.8;
+    const x2 = Math.cos(angle) * (pg.r + hairLen) + wave;
+    const y2 = Math.sin(angle) * (pg.r + hairLen) - pg.bounce * 0.4;
+    
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(x1 + wave, y1 + hairLen * 0.5, x2, y2);
+    ctx.lineWidth = pg.r * 0.25;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ec4899';
+    ctx.stroke();
+  }
+  
+  // Main body - pink gradient
+  const g = ctx.createRadialGradient(
+    -pg.r * 0.25,
+    -pg.r * 0.35 - pg.bounce * 0.8,
+    pg.r * 0.1,
+    0,
+    -pg.bounce * 0.8,
+    pg.r
+  );
+  g.addColorStop(0, '#fda4af');
+  g.addColorStop(0.6, '#fb7185');
+  g.addColorStop(1, '#ec4899');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -pg.bounce * 0.8, pg.r, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Highlight on head
+  ctx.beginPath();
+  ctx.ellipse(
+    -pg.r * 0.35,
+    -pg.r * 0.6 - pg.bounce * 0.6,
+    pg.r * 0.35,
+    pg.r * 0.2,
+    -0.6,
+    0,
+    Math.PI * 2
+  );
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.fill();
+  
+  // Cute cheeks
+  ctx.beginPath();
+  ctx.fillStyle = 'rgba(255, 120, 160, 0.4)';
+  ctx.arc(-pg.r * 0.45, -pg.r * 0.05 - pg.bounce * 0.8, pg.r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(pg.r * 0.45, -pg.r * 0.05 - pg.bounce * 0.8, pg.r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Eyes - beautiful and expressive
+  const eyeY = -pg.r * 0.2 - pg.bounce * 0.2;
+  const eyeX = pg.r * 0.35;
+  const blinkPhase = pg.blinkTimer % 3000;
+  const isBlinking = blinkPhase > 2800;
+  
+  ['left', 'right'].forEach((side, i) => {
+    const ex = (i === 0 ? -eyeX : eyeX);
+    
+    if (!isBlinking) {
+      // White of eye
+      ctx.beginPath();
+      ctx.fillStyle = 'white';
+      ctx.ellipse(ex, eyeY, pg.r * 0.38, pg.r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Pink/purple iris
+      const irisGrad = ctx.createRadialGradient(ex, eyeY, 0, ex, eyeY, pg.r * 0.22);
+      irisGrad.addColorStop(0, '#db2777');
+      irisGrad.addColorStop(1, '#9333ea');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(ex, eyeY, pg.r * 0.22, pg.r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Pupil
+      ctx.beginPath();
+      ctx.fillStyle = '#1a1a1a';
+      ctx.ellipse(ex, eyeY, pg.r * 0.12, pg.r * 0.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Sparkle in eye
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.arc(ex - pg.r * 0.08, eyeY - pg.r * 0.1, pg.r * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex + pg.r * 0.06, eyeY + pg.r * 0.08, pg.r * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Blinking - draw line
+      ctx.beginPath();
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 2 * dpr;
+      ctx.lineCap = 'round';
+      ctx.moveTo(ex - pg.r * 0.3, eyeY);
+      ctx.lineTo(ex + pg.r * 0.3, eyeY);
+      ctx.stroke();
+    }
+  });
+  
+  // Cute smile
+  if (pg.phase === 'leave') {
+    // Kissing lips
+    ctx.beginPath();
+    ctx.fillStyle = '#be123c';
+    ctx.ellipse(0, pg.r * 0.25 - pg.bounce * 0.2, pg.r * 0.25, pg.r * 0.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Happy smile
+    ctx.beginPath();
+    ctx.strokeStyle = '#be123c';
+    ctx.lineWidth = 2 * dpr;
+    ctx.lineCap = 'round';
+    ctx.arc(0, pg.r * 0.15 - pg.bounce * 0.2, pg.r * 0.5, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+  }
+  
+  // Hair bangs (in front)
+  ctx.fillStyle = '#ec4899';
+  for (let i = 0; i < 3; i++) {
+    const xOffset = (i - 1) * pg.r * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(xOffset, -pg.r * 0.9 - pg.bounce * 0.8);
+    ctx.quadraticCurveTo(
+      xOffset + pg.r * 0.2,
+      -pg.r * 0.5 - pg.bounce * 0.8,
+      xOffset + pg.r * 0.15,
+      -pg.r * 0.2 - pg.bounce * 0.8
+    );
+    ctx.lineWidth = pg.r * 0.3;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  
+  // Draw hand when slapping (in protect phase)
+  if (pg.phase === 'protect' && pg.handAnimTimer < 200) {
+    ctx.save();
+    ctx.rotate(pg.handAngle);
+    
+    const handDist = pg.r * 1.5;
+    const handX = handDist;
+    const handY = 0;
+    
+    // Arm
+    ctx.beginPath();
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = pg.r * 0.3;
+    ctx.lineCap = 'round';
+    ctx.moveTo(pg.r * 0.6, 0);
+    ctx.lineTo(handX - pg.r * 0.3, handY);
+    ctx.stroke();
+    
+    // Hand (open palm)
+    ctx.fillStyle = '#fda4af';
+    ctx.beginPath();
+    ctx.ellipse(handX, handY, pg.r * 0.35, pg.r * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Fingers
+    for (let i = 0; i < 4; i++) {
+      const fingerAngle = -0.3 + i * 0.2;
+      const fx = handX + Math.cos(fingerAngle) * pg.r * 0.25;
+      const fy = handY + Math.sin(fingerAngle) * pg.r * 0.25;
+      
+      ctx.beginPath();
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = pg.r * 0.12;
+      ctx.lineCap = 'round';
+      ctx.moveTo(handX, handY);
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
+    }
+    
+    // Slap effect lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.lineWidth = 2 * dpr;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(handX + pg.r * 0.5, handY - pg.r * 0.2 + i * pg.r * 0.15);
+      ctx.lineTo(handX + pg.r * 0.8, handY - pg.r * 0.2 + i * pg.r * 0.15);
+      ctx.stroke();
+    }
+    
+    ctx.restore();
+  }
+  
+  ctx.restore();
+}
+
+// ==================== DRAW CUTE PLAYER ====================
+
+function drawCutePlayer(p) {
+  ctx.save();
+  
+  // Trail effect
+  if (p.trail.length > 0) {
+    p.trail.forEach((t, i) => {
+      const alpha = t.t / 300 * 0.5;
+      ctx.globalAlpha = alpha;
+      
+      const trailGrad = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, p.r);
+      trailGrad.addColorStop(0, p.speedBoostTimer > 0 ? '#facc15' : '#93c5fd');
+      trailGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = trailGrad;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, p.r * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+  
+  ctx.translate(p.x, p.y);
+  
+  // Extra happy animation when pink girl appears
+  if (p.isHappy) {
+    const rot = Math.sin(performance.now() / 150) * 0.25;
+    const sc = 1 + Math.sin(performance.now() / 100) * 0.06;
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+  }
+  
+  // Dance animation
+  if (state.playerDanceTimer > 0) {
+    const rot = Math.sin(performance.now() / 120) * 0.35;
+    const sc = 1 + Math.sin(performance.now() / 90) * 0.08;
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+  }
+  
+  // Speed boost glow
+  if (p.speedBoostTimer > 0) {
+    const galpha = 0.25 + (p.speedBoostTimer / 6000) * 0.15;
+    const pulse = Math.sin(performance.now() / 100) * 0.2 + 1;
+    
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r * 2.5 * pulse, 0, Math.PI * 2);
+    
+    const boostGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r * 2.5 * pulse);
+    boostGrad.addColorStop(0, `rgba(250, 204, 21, ${galpha})`);
+    boostGrad.addColorStop(0.5, `rgba(245, 158, 11, ${galpha * 0.5})`);
+    boostGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = boostGrad;
+    ctx.fill();
+  }
+  
+  // Invincibility rainbow glow
+  if (state.invincibilityTimer > 0) {
+    const time = performance.now() / 200;
+    const colors = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899'];
+    
+    for (let i = 0; i < 7; i++) {
+      const angle = (time + i * Math.PI * 2 / 7) % (Math.PI * 2);
+      const dist = p.r * 2 + Math.sin(time * 2 + i) * p.r * 0.5;
+      const x = Math.cos(angle) * dist;
+      const y = Math.sin(angle) * dist;
+      
+      ctx.beginPath();
+      ctx.fillStyle = colors[i];
+      ctx.globalAlpha = 0.4;
+      ctx.arc(x, y, p.r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  
+  // Shadow
+  ctx.beginPath();
+  ctx.ellipse(0, p.r + 8 * dpr + (p.bounce * 0.6), p.r * 1.1, p.r * 0.45, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.fill();
+  
+  // Main body - blue gradient
+  const g = ctx.createRadialGradient(-p.r * 0.25, -p.r * 0.35, p.r * 0.1, 0, 0, p.r);
+  g.addColorStop(0, '#7dd3fc');
+  g.addColorStop(0.6, '#60a5fa');
+  g.addColorStop(1, '#3b82f6');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, -p.bounce * 0.8, p.r, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Highlight on head
+  ctx.beginPath();
+  ctx.ellipse(-p.r * 0.35, -p.r * 0.6 - p.bounce * 0.6, p.r * 0.35, p.r * 0.2, -0.6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.fill();
+  
+  // Cute cheeks
+  ctx.beginPath();
+  ctx.fillStyle = 'rgba(255, 120, 160, 0.22)';
+  ctx.arc(-p.r * 0.45, -p.r * 0.05, p.r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.r * 0.45, -p.r * 0.05, p.r * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Eyes
+  const eyeY = -p.r * 0.2 - p.bounce * 0.2;
+  const eyeX = p.r * 0.35;
+  const isHappyEyes = p.isHappy;
+  
+  ['left', 'right'].forEach((side, i) => {
+    const ex = (i === 0 ? -eyeX : eyeX);
+    
+    ctx.beginPath();
+    ctx.fillStyle = 'white';
+    ctx.ellipse(ex, eyeY, p.r * 0.38, isHappyEyes ? p.r * 0.35 : p.r * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    let px = 0, py = 0;
+    
+    if (state.pinkGirl) {
+      // Look at pink girl
+      const ang = Math.atan2(state.pinkGirl.y - p.y, state.pinkGirl.x - p.x);
+      px = Math.cos(ang) * p.r * 0.12;
+      py = Math.sin(ang) * p.r * 0.12;
+    } else if (state.enemies.length) {
+      const e = state.enemies[0];
+      const ang = Math.atan2(e.y - p.y, e.x - p.x);
+      px = Math.cos(ang) * p.r * 0.12;
+      py = Math.sin(ang) * p.r * 0.12;
+    }
+    
+    ctx.beginPath();
+    ctx.fillStyle = isHappyEyes ? '#ec4899' : '#22c55e';
+    ctx.ellipse(ex + px, eyeY + py, p.r * 0.18, p.r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.arc(ex - p.r * 0.12, eyeY - p.r * 0.12, p.r * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // Smile
+  if (isHappyEyes) {
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.lineWidth = 2.5 * dpr;
+    ctx.lineCap = 'round';
+    ctx.arc(0, p.r * 0.12 - p.bounce * 0.2, p.r * 0.55, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.lineWidth = 2 * dpr;
+    ctx.lineCap = 'round';
+    ctx.arc(0, p.r * 0.12 - p.bounce * 0.2, p.r * 0.45, Math.PI * 0.12, Math.PI * 0.88);
+    ctx.stroke();
+  }
+  
+  // Shield effect
+  if (p.shieldTimer > 0) {
+    const alpha = 0.4 * (p.shieldTimer / 6000) + 0.2;
+    const pulse = Math.sin(performance.now() / 150) * 2 + p.r + 8;
+    
+    ctx.strokeStyle = `rgba(34, 197, 94, ${alpha})`;
+    ctx.lineWidth = 6 * dpr;
+    ctx.beginPath();
+    ctx.arc(0, -p.bounce * 0.8, pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    ctx.strokeStyle = `rgba(134, 239, 172, ${alpha * 0.5})`;
+    ctx.lineWidth = 3 * dpr;
+    ctx.beginPath();
+    ctx.arc(0, -p.bounce * 0.8, pulse + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  
+  ctx.restore();
+}
+// ==================== PART 7: ENTITY DRAWING & CONTROLS ====================
+// Add this after Part 6
+
+// ==================== DRAW SHIELD ORB ====================
+
+function drawShieldOrb(o) {
+  ctx.save();
+  const bob = Math.sin((o.t + o.x) / 240) * 4 * dpr;
+  const pulse = Math.sin(o.pulse) * 0.15 + 1;
+  ctx.translate(o.x, o.y + bob);
+  
+  // Glow effect
+  const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, o.r * 2.5 * pulse);
+  glowGrad.addColorStop(0, 'rgba(34, 197, 94, 0.3)');
+  glowGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, o.r * 2.5 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Main orb body
+  const gr = ctx.createRadialGradient(-o.r * 0.2, -o.r * 0.2, o.r * 0.1, 0, 0, o.r * 1.2);
+  gr.addColorStop(0, '#bbf7d0');
+  gr.addColorStop(0.5, '#4ade80');
+  gr.addColorStop(1, '#16a34a');
+  ctx.fillStyle = gr;
+  ctx.beginPath();
+  ctx.arc(0, 0, o.r * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Highlight
+  ctx.beginPath();
+  ctx.ellipse(-o.r * 0.35, -o.r * 0.45, o.r * 0.38, o.r * 0.22, -0.6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.fill();
+  
+  // Cute face
+  const ey = -o.r * 0.12;
+  const exOff = o.r * 0.36;
+  
+  ['left', 'right'].forEach((s, i) => {
+    const ex = (i === 0 ? -exOff : exOff);
+    
+    ctx.beginPath();
+    ctx.fillStyle = 'white';
+    ctx.ellipse(ex, ey, o.r * 0.28, o.r * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.beginPath();
+    ctx.fillStyle = 'black';
+    ctx.arc(ex, ey, o.r * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  ctx.restore();
+}
+
+// ==================== DRAW POWERUP ====================
+
+function drawPowerup(pu) {
+  ctx.save();
+  const bob = Math.sin((pu.t + pu.x) / 200) * 3 * dpr;
+  const pulse = Math.sin(pu.pulse) * 0.2 + 1;
+  const rotate = pu.t * 0.002;
+  ctx.translate(pu.x, pu.y + bob);
+  ctx.rotate(rotate);
+  
+  if (pu.type === 'life') {
+    // Life powerup glow
+    const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, pu.r * 2.5 * pulse);
+    glowGrad.addColorStop(0, 'rgba(96, 165, 250, 0.4)');
+    glowGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pu.r * 2.5 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Life orb
+    const lifeGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, pu.r);
+    lifeGrad.addColorStop(0, '#93c5fd');
+    lifeGrad.addColorStop(1, '#3b82f6');
+    ctx.fillStyle = lifeGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pu.r * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Heart icon
+    ctx.fillStyle = 'white';
+    ctx.font = `bold ${12 * dpr}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('❤️', 0, 0);
+    
+  } else if (pu.type === 'speed') {
+    // Speed powerup glow
+    const glowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, pu.r * 2.5 * pulse);
+    glowGrad.addColorStop(0, 'rgba(250, 204, 21, 0.4)');
+    glowGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pu.r * 2.5 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Speed orb
+    const speedGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, pu.r);
+    speedGrad.addColorStop(0, '#fde047');
+    speedGrad.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = speedGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, pu.r * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Lightning icon
+    ctx.fillStyle = 'white';
+    ctx.font = `bold ${12 * dpr}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚡', 0, 0);
+  }
+  
+  ctx.restore();
+}
+
+// ==================== DRAW MONSTER ====================
+
+function drawMonster(e) {
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  
+  // Extra shake when angry
+  let wobbleX = Math.sin(e.wobble) * e.size * 0.1;
+  let wobbleY = Math.cos(e.wobble * 1.5) * e.size * 0.05;
+  
+  if (state.angryMonstersTimer > 0) {
+    wobbleX += Math.sin(performance.now() / 50) * e.size * 0.2;
+    wobbleY += Math.cos(performance.now() / 60) * e.size * 0.15;
+  }
+  
+  ctx.translate(wobbleX, wobbleY);
+  
+  // Body gradient
+  if (e.small) {
+    const smallGrad = ctx.createRadialGradient(0, -e.size * 0.3, 0, 0, 0, e.size);
+    smallGrad.addColorStop(0, '#fb923c');
+    smallGrad.addColorStop(1, '#ea580c');
+    ctx.fillStyle = smallGrad;
+  } else {
+    const monsterGrad = ctx.createRadialGradient(0, -e.size * 0.3, 0, 0, 0, e.size);
+    
+    if (state.inExtreme) {
+      monsterGrad.addColorStop(0, '#d946ef');
+      monsterGrad.addColorStop(1, '#86198f');
+    } else {
+      monsterGrad.addColorStop(0, '#fca5a5');
+      monsterGrad.addColorStop(1, '#dc2626');
+    }
+    
+    ctx.fillStyle = monsterGrad;
+  }
+  
+  // Main body
+  ctx.beginPath();
+  ctx.ellipse(0, 0, e.size * 0.6, e.size * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  ctx.shadowBlur = 10 * dpr;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  
+  // Angry red glow effect
+  if (state.angryMonstersTimer > 0) {
+    const angryPulse = Math.sin(performance.now() / 100) * 0.3 + 1;
+    ctx.globalAlpha = 0.4;
+    
+    const angryGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, e.size * 2 * angryPulse);
+    angryGrad.addColorStop(0, 'rgba(239, 68, 68, 0.8)');
+    angryGrad.addColorStop(0.5, 'rgba(220, 38, 38, 0.4)');
+    angryGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = angryGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.size * 2 * angryPulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  
+  // Eyes that follow player
+  const eyeOffset = e.size * 0.25;
+  
+  [-eyeOffset, eyeOffset].forEach((x) => {
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(x, -e.size * 0.2, e.size * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    
+    const dx = state.player.x - e.x;
+    const dy = state.player.y - e.y;
+    const ang = Math.atan2(dy, dx);
+    const pupilSize = e.small ? e.size * 0.08 : e.size * 0.1;
+    const lookOffset = e.small ? 2 * dpr : 3 * dpr;
+    
+    // Angry eyes are RED
+    if (state.angryMonstersTimer > 0) {
+      ctx.fillStyle = '#ef4444';
+    } else if (state.score >= 1000) {
+      ctx.fillStyle = '#3b82f6';
+    } else {
+      ctx.fillStyle = 'black';
+    }
+    
+    ctx.beginPath();
+    ctx.arc(
+      x + Math.cos(ang) * lookOffset,
+      -e.size * 0.2 + Math.sin(ang) * lookOffset,
+      pupilSize,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+    
+    // Eye shine
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.beginPath();
+    ctx.arc(
+      x + Math.cos(ang) * lookOffset - pupilSize * 0.3,
+      -e.size * 0.2 + Math.sin(ang) * lookOffset - pupilSize * 0.3,
+      pupilSize * 0.3,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  });
+  
+  // Mouth
+  if (state.angryMonstersTimer > 0) {
+    // Angry frown
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.lineWidth = e.size * 0.06;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, e.size * 0.3, e.size * 0.25, Math.PI * 1.2, Math.PI * 1.8);
+    ctx.stroke();
+  } else {
+    // Normal mouth
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.fillRect(-e.size * 0.3, e.size * 0.1, e.size * 0.6, e.size * 0.28);
+  }
+  
+  ctx.restore();
+}
+
+// ==================== TOUCH CONTROLS (JOYSTICK) ====================
+
+const joystick = $('#joystick');
+const stick = $('#stick');
+let joyActive = false;
+let joyStart = { x: 0, y: 0 };
+let activeTouchId = null;
+
+joystick.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  
+  if (activeTouchId !== null) return;
+  
+  const touch = e.touches[0];
+  activeTouchId = touch.identifier;
+  joyActive = true;
+  
+  const rect = joystick.getBoundingClientRect();
+  joyStart = {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2
+  };
+}, { passive: false });
+
+document.addEventListener('touchmove', (e) => {
+  if (!joyActive || activeTouchId === null) return;
+  
+  let activeTouch = null;
+  for (let i = 0; i < e.touches.length; i++) {
+    if (e.touches[i].identifier === activeTouchId) {
+      activeTouch = e.touches[i];
+      break;
+    }
+  }
+  
+  if (!activeTouch) return;
+  e.preventDefault();
+  
+  const dx = activeTouch.clientX - joyStart.x;
+  const dy = activeTouch.clientY - joyStart.y;
+  const distance = Math.hypot(dx, dy);
+  const maxDistance = 40;
+  const clampedDistance = Math.min(distance, maxDistance);
+  const angle = Math.atan2(dy, dx);
+  const moveX = Math.cos(angle) * clampedDistance;
+  const moveY = Math.sin(angle) * clampedDistance;
+  
+  stick.style.transform = `translate(${moveX}px, ${moveY}px)`;
+  
+  const threshold = 10;
+  state.inputs.left = dx < -threshold ? 1 : 0;
+  state.inputs.right = dx > threshold ? 1 : 0;
+  state.inputs.up = dy < -threshold ? 1 : 0;
+  state.inputs.down = dy > threshold ? 1 : 0;
+}, { passive: false });
+
+document.addEventListener('touchend', (e) => {
+  if (activeTouchId === null) return;
+  
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === activeTouchId) {
+      e.preventDefault();
+      joyActive = false;
+      activeTouchId = null;
+      stick.style.transform = 'translate(0, 0)';
+      state.inputs = { up: 0, down: 0, left: 0, right: 0 };
+      break;
+    }
+  }
+}, { passive: false });
+
+document.addEventListener('touchcancel', (e) => {
+  if (activeTouchId === null) return;
+  
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === activeTouchId) {
+      joyActive = false;
+      activeTouchId = null;
+      stick.style.transform = 'translate(0, 0)';
+      state.inputs = { up: 0, down: 0, left: 0, right: 0 };
+      break;
+    }
+  }
+}, { passive: false });
+
+// ==================== SETTINGS MENU ====================
+
+const settings = $('#settings');
+const openSettings = $('#openSettings');
+const closeSettings = $('#closeSettings');
+const toggleMusic = $('#toggleMusic');
+const toggleSpeed = $('#toggleSpeed');
+const toggleVibrate = $('#toggleVibrate');
+const togglePerformance = $('#togglePerformance');
+const volumeUp = $('#volumeUp');
+const volumeDown = $('#volumeDown');
+const volumeDisplay = $('#volumeDisplay');
+
+openSettings.onclick = () => settings.classList.add('active');
+closeSettings.onclick = () => settings.classList.remove('active');
+
+// Music toggle
+function updateMusicBtn() {
+  toggleMusic.textContent = musicOn ? '🎵 Music: ON' : '🔇 Music: OFF';
+}
+updateMusicBtn();
+
+toggleMusic.onclick = () => {
+  musicOn = !musicOn;
+  localStorage.setItem('dodge_music', musicOn ? '1' : '0');
+  
+  if (musicOn) {
+    if (state.inExtreme) {
+      bgmExtreme.play().catch(() => {});
+    } else {
+      bgmNormal.play().catch(() => {});
+    }
+  } else {
+    bgmNormal.pause();
+    bgmExtreme.pause();
+  }
+  
+  updateMusicBtn();
+};
+
+// Volume control
+function updateVolumeDisplay() {
+  volumeDisplay.textContent = Math.round(bgmVolume * 100) + '%';
+}
+updateVolumeDisplay();
+
+volumeUp.onclick = () => {
+  bgmVolume = Math.min(1.0, bgmVolume + 0.1);
+  bgmNormal.volume = bgmVolume;
+  bgmExtreme.volume = bgmVolume + 0.05;
+  localStorage.setItem('dodge_volume', bgmVolume);
+  updateVolumeDisplay();
+  showToast(`🔊 Volume: ${Math.round(bgmVolume * 100)}%`);
+};
+
+volumeDown.onclick = () => {
+  bgmVolume = Math.max(0.0, bgmVolume - 0.1);
+  bgmNormal.volume = bgmVolume;
+  bgmExtreme.volume = bgmVolume + 0.05;
+  localStorage.setItem('dodge_volume', bgmVolume);
+  updateVolumeDisplay();
+  showToast(`🔉 Volume: ${Math.round(bgmVolume * 100)}%`);
+};
+
+// Speed multiplier
+const speedSteps = [1.0, 1.25, 1.5, 1.75, 2.0];
+let speedStepIndex = 0;
+
+function cycleSpeed() {
+  speedStepIndex = (speedStepIndex + 1) % speedSteps.length;
+  state.speedMult = speedSteps[speedStepIndex];
+  toggleSpeed.textContent = `⚡ Speed: x${state.speedMult.toFixed(2)}`;
+  showToast(`⚡ Speed: x${state.speedMult.toFixed(2)}`);
+}
+
+toggleSpeed.onclick = cycleSpeed;
+toggleSpeed.textContent = '⚡ Speed: x1.0';
+
+// Vibration toggle
+function updateVibrateBtn() {
+  toggleVibrate.textContent = vibrateOn ? '📳 Vibrate: ON' : '📴 Vibrate: OFF';
+}
+updateVibrateBtn();
+
+toggleVibrate.onclick = () => {
+  vibrateOn = !vibrateOn;
+  localStorage.setItem('dodge_vibrate', vibrateOn ? '1' : '0');
+  updateVibrateBtn();
+};
+
+// Performance mode toggle
+let performanceMode = localStorage.getItem('dodge_performance') || 'high';
+
+function updatePerformanceBtn() {
+  togglePerformance.textContent = performanceMode === 'high' 
+    ? '🚀 Performance: HIGH' 
+    : '⚡ Performance: LOW';
+}
+updatePerformanceBtn();
+
+togglePerformance.onclick = () => {
+  performanceMode = performanceMode === 'high' ? 'low' : 'high';
+  localStorage.setItem('dodge_performance', performanceMode);
+  
+  if (performanceMode === 'low') {
+    document.body.classList.add('low-performance');
+    showToast('⚡ Low Performance Mode');
+  } else {
+    document.body.classList.remove('low-performance');
+    showToast('🚀 High Performance Mode');
+  }
+  
+  updatePerformanceBtn();
+};
+
+// Apply saved performance mode
+if (performanceMode === 'low') {
+  document.body.classList.add('low-performance');
+}
+
+// ==================== START GAME ====================
+start();
+</script>
+</body>
+</html>
